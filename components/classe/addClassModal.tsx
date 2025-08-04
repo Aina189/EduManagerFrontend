@@ -7,7 +7,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
 import z, { number } from "zod";
@@ -25,9 +24,15 @@ import { useMutation } from "@tanstack/react-query";
 import axios from "axios";
 import { BACK_API } from "@/api";
 import { queryClient } from "@/provider/queryProvider";
+import { useEffect } from "react";
 
 interface AddClassProps {
   editingClassroom: boolean;
+  classroom?: {
+    id: string;
+    name: string;
+    placeNumber: number;
+  };
 }
 
 const formSchema = z.object({
@@ -35,14 +40,28 @@ const formSchema = z.object({
   placeNumber: z.number().min(0, "Reqired"),
 });
 
-export default function AddClass({ editingClassroom }: AddClassProps) {
+export default function AddClass({ editingClassroom, classroom }: AddClassProps) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      name: "",
-      placeNumber: 0,
+      name: editingClassroom ? classroom?.name : "",
+      placeNumber: editingClassroom ? classroom?.placeNumber ?? 0 : 0,
     },
   });
+
+  useEffect(() => {
+    if (editingClassroom && classroom) {
+      form.reset({
+        name: classroom.name,
+        placeNumber: classroom.placeNumber,
+      });
+      console.log("Reset form with classroom data:", classroom);
+    }
+    else {
+      console.log("Reset form to default values");
+    }
+  }, [classroom, editingClassroom, form]);
+  
 
   const mutation = useMutation({
     mutationFn :(value: z.infer<typeof formSchema>)=>
@@ -59,9 +78,29 @@ export default function AddClass({ editingClassroom }: AddClassProps) {
     }
   })
 
+  const mutationUpdate = useMutation({
+    mutationFn: (value: z.infer<typeof formSchema>) =>
+      axios.put(`${BACK_API}/classdegre/${classroom?.id}`, value),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["classDegre"],
+      });
+      form.reset();
+      alert("Mise à jour réussie");
+    },
+    onError: () => {
+      alert("Erreur de mise à jour");
+    },
+  });
+
   function handleSubmit(values: z.infer<typeof formSchema>) {
-    mutation.mutate(values)
+    if (editingClassroom) {
+      return mutationUpdate.mutate(values);
+    }else{
+      return mutation.mutate(values)
+    }
   }
+
 
   return (
     <DialogContent className="sm:max-w-[500px]">
@@ -85,7 +124,7 @@ export default function AddClass({ editingClassroom }: AddClassProps) {
                 <FormItem>
                   <FormLabel>Entrer Nom</FormLabel>
                   <FormControl>
-                    <Input type="text" {...field} />
+                    <Input type="text" defaultValue={classroom?.name} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -104,37 +143,6 @@ export default function AddClass({ editingClassroom }: AddClassProps) {
                 </FormItem>
               )}
             />
-            
-           
-              {/* <Select
-                      value={formData.teacherId}
-                      onValueChange={(value) => setFormData(prev => ({ ...prev, teacherId: value }))}
-                    >
-                      <SelectTrigger className="col-span-3">
-                        <SelectValue placeholder="Sélectionner un professeur" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="">Aucun professeur</SelectItem>
-                        {teachers.map((teacher) => (
-                          <SelectItem key={teacher.id} value={teacher.id}>
-                            {teacher.firstName} {teacher.lastName} - {teacher.subject}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select> */}
-     
-            {/* <div className="grid grid-cols-4 items-start gap-4">
-                    <Label htmlFor="description" className="text-right mt-2">
-                      Description
-                    </Label>
-                    <Textarea
-                      id="description"
-                      value={formData.description}
-                      onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                      className="col-span-3"
-                      placeholder="Description optionnelle..."
-                    />
-                  </div> */}
           </div>
           <DialogFooter>
             <Button type="submit">

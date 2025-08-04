@@ -1,3 +1,5 @@
+import { queryClient } from "@/provider/queryProvider";
+import { useMutation } from "@tanstack/react-query";
 import axios from "axios";
 
 export const BACK_API ="http://localhost:8080/api";
@@ -19,3 +21,22 @@ export async function getAllClassDegres(){
         console.log('Erreur serveur');
     }
 }
+
+const deleteClass = (id: string) => {
+    return axios.delete(`${BACK_API}/classdegre/${id}`);
+  };
+  
+export const useDeleteClassMutation = () => {
+    return useMutation({
+      mutationFn: deleteClass,
+      onSuccess: () => {
+        queryClient.invalidateQueries({
+          queryKey: ["classDegre"], // Recharger la liste après suppression
+        });
+        alert("Classe supprimée avec succès !");
+      },
+      onError: () => {
+        alert("Erreur lors de la suppression !");
+      },
+    });
+  };

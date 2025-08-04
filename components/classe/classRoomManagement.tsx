@@ -3,128 +3,78 @@
 import { useState } from "react";
 import { Plus, Edit, Trash2, Users, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { ClassDegre, Classroom, ClassroomWithTeacher, Teacher } from "@/type";
 import { useQuery } from "@tanstack/react-query";
-import { getAllClassDegres } from "@/api";
+import { getAllClassDegres, useDeleteClassMutation } from "@/api";
 import AddClass from "./addClassModal";
-
 
 interface ClassroomManagementProps {
   teachers: Teacher[];
 }
 
-
 export function ClassroomManagement({ teachers }: ClassroomManagementProps) {
-  // const [classrooms, setClassrooms] = useState<ClassroomWithTeacher[]>([
-  //   {
-  //     id: "1",
-  //     name: "Salle A1",
-  //     capacity: 30,
-  //     building: "Bâtiment A",
-  //     floor: 1,
-  //     teacherId: "1",
-  //     description: "Salle équipée d'un vidéoprojecteur",
-  //     teacher: teachers.find(t => t.id === "1")
-  //   },
-  //   {
-  //     id: "2",
-  //     name: "Laboratoire B2",
-  //     capacity: 25,
-  //     building: "Bâtiment B", 
-  //     floor: 2,
-  //     teacherId: "2",
-  //     description: "Laboratoire de sciences",
-  //     teacher: teachers.find(t => t.id === "2")
-  //   }
-  // ]);
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [editingClassroom, setEditingClassroom] = useState<Classroom | null>(null);
+  const [editingClassroom, setEditingClassroom] = useState<Classroom | null>(
+    null
+  );
+  const [isEditing, setIsEditing] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
 
-  const [formData, setFormData] = useState<ClassDegre>();
+  const deletMuatation = useDeleteClassMutation();
 
-  // const resetForm = () => {
-  //   setFormData({
-
-  //   });
-  //   setEditingClassroom(null);
-  // };
-
-  // const handleSubmit = (e: React.FormEvent) => {
-  //   e.preventDefault();
-    
-  //   const teacher = teachers.find(t => t.id === formData.teacherId);
-    
-  //   if (editingClassroom) {
-  //     setClassrooms(prev => prev.map(classroom => 
-  //       classroom.id === editingClassroom.id 
-  //         ? {
-  //             ...classroom,
-  //             name: formData.name,
-  //             capacity: parseInt(formData.capacity),
-  //             building: formData.building,
-  //             floor: parseInt(formData.floor),
-  //             teacherId: formData.teacherId || undefined,
-  //             description: formData.description,
-  //             teacher
-  //           }
-  //         : classroom
-  //     ));
-  //   } else {
-  //     const newClassroom: ClassroomWithTeacher = {
-  //       id: Date.now().toString(),
-  //       name: formData.name,
-  //       capacity: parseInt(formData.capacity),
-  //       building: formData.building,
-  //       floor: parseInt(formData.floor),
-  //       teacherId: formData.teacherId || undefined,
-  //       description: formData.description,
-  //       teacher
-  //     };
-  //     setClassrooms(prev => [...prev, newClassroom]);
-  //   }
-    
-  //   setIsDialogOpen(false);
-  //   resetForm();
-  // };
-
-  // const handleEdit = (classroom: ClassDegre) => {
-  //   setEditingClassroom(classroom);
-  //   setFormData({
-  //     name: classroom.name,
-  //     capacity: classroom.capacity.toString(),
-  //     building: classroom.building,
-  //     floor: classroom.floor.toString(),
-  //     teacherId: classroom.teacherId || "",
-  //     description: classroom.description || ""
-  //   });
-  //   setIsDialogOpen(true);
-  // };
-
-  // const handleDelete = (id: string) => {
-  //   setClassrooms(prev => prev.filter(classroom => classroom.id !== id));
-  // };
-
-  const {data} = useQuery({
+  const { data } = useQuery({
     queryKey: ["classDegre"],
-    queryFn:getAllClassDegres
-  })
+    queryFn: getAllClassDegres,
+  });
 
-  const filteredClassrooms = data?.filter((classroom:ClassDegre) =>
+  const filteredClassrooms = data?.filter((classroom: ClassDegre) =>
     classroom.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  function resetForm(){
+  function resetForm() {
+    setIsEditing(false);
+  }
 
+  function handleDelete(classroomId: string) {
+    if (confirm("Êtes-vous sûr de vouloir supprimer cette classe ?")) {
+      deletMuatation.mutate(classroomId);
+    }
   }
 
   return (
@@ -147,7 +97,7 @@ export function ClassroomManagement({ teachers }: ClassroomManagementProps) {
                 Nouvelle Classe
               </Button>
             </DialogTrigger>
-            <AddClass editingClassroom={false}/>
+            <AddClass editingClassroom={isEditing} />
           </Dialog>
         </div>
       </CardHeader>
@@ -171,12 +121,16 @@ export function ClassroomManagement({ teachers }: ClassroomManagementProps) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredClassrooms?.map((classroom:ClassDegre) => (
+              {filteredClassrooms?.map((classroom: ClassDegre) => (
                 <TableRow key={classroom.id}>
-                  <TableCell className="font-medium">{classroom.name}</TableCell>
-                  
+                  <TableCell className="font-medium">
+                    {classroom.name}
+                  </TableCell>
+
                   <TableCell>
-                    <Badge variant="secondary">{classroom.placeNumber} places</Badge>
+                    <Badge variant="secondary">
+                      {classroom.placeNumber} places
+                    </Badge>
                   </TableCell>
                   {/* <TableCell>
                     {classroom.teacher ? (
@@ -193,22 +147,31 @@ export function ClassroomManagement({ teachers }: ClassroomManagementProps) {
                     )}
                   </TableCell> */}
                   <TableCell className="max-w-[200px] truncate">
-                    
-                    <Badge variant="secondary">{classroom.students || "-"} étudiants</Badge>
+                    <Badge variant="secondary">
+                      {classroom.students || "-"} étudiants
+                    </Badge>
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-2">
+                      <Dialog>
+                        <DialogTrigger asChild>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setIsEditing(true)}
+                          >
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                        </DialogTrigger>
+                        <AddClass
+                            editingClassroom={isEditing}
+                            classroom={classroom}
+                          />
+                      </Dialog>
                       <Button
                         variant="outline"
                         size="sm"
-                        //onClick={() => handleEdit(classroom)}
-                      >
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        //onClick={() => handleDelete(classroom.id)}
+                        onClick={() => handleDelete(classroom.id)}
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
