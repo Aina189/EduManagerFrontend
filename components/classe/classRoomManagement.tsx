@@ -38,17 +38,14 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-import { ClassDegre, Classroom, ClassroomWithTeacher, Teacher } from "@/type";
+import { ClassDegre, Classroom} from "@/type";
 import { useQuery } from "@tanstack/react-query";
 import { getAllClassDegres, useDeleteClassMutation } from "@/api";
 import AddClass from "./addClassModal";
+import AlertDialogComponent from "../basic_components/alertDialog";
 
-interface ClassroomManagementProps {
-  teachers: Teacher[];
-}
 
-export function ClassroomManagement({ teachers }: ClassroomManagementProps) {
-
+export function ClassroomManagement() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingClassroom, setEditingClassroom] = useState<Classroom | null>(
     null
@@ -72,9 +69,7 @@ export function ClassroomManagement({ teachers }: ClassroomManagementProps) {
   }
 
   function handleDelete(classroomId: string) {
-    if (confirm("Êtes-vous sûr de vouloir supprimer cette classe ?")) {
-      deletMuatation.mutate(classroomId);
-    }
+    deletMuatation.mutate(classroomId);
   }
 
   return (
@@ -164,17 +159,18 @@ export function ClassroomManagement({ teachers }: ClassroomManagementProps) {
                           </Button>
                         </DialogTrigger>
                         <AddClass
-                            editingClassroom={isEditing}
-                            classroom={classroom}
-                          />
+                          editingClassroom={isEditing}
+                          classroom={classroom}
+                        />
                       </Dialog>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleDelete(classroom.id)}
+                      <AlertDialogComponent
+                        onAccept={() => handleDelete(classroom.id)}
+                        title="Supprimer la class"
+                        description="Êtes-vous sûr de vouloir supprimer cette class?"
+                        valueAccept="Supprimer"
                       >
                         <Trash2 className="h-4 w-4" />
-                      </Button>
+                      </AlertDialogComponent>
                     </div>
                   </TableCell>
                 </TableRow>

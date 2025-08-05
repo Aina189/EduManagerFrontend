@@ -33,6 +33,7 @@ import { Dialog } from "../ui/dialog";
 import { DialogTrigger } from "@radix-ui/react-dialog";
 import AddStudentModale from "./addStudentsModal";
 import { useQuery } from "@tanstack/react-query";
+import AlertDialogComponent from "../basic_components/alertDialog";
 
 export default function StudentsManagement() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -75,7 +76,6 @@ export default function StudentsManagement() {
   };
 
   function handleDeleteStudent(id: string) {
-    if (confirm("Ete vous sur de vouloir suprimer l'etudiant(e)"))
       deleteMutation.mutate(id);
   }
 
@@ -243,13 +243,14 @@ export default function StudentsManagement() {
                       />
                     </Dialog>
 
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleDeleteStudent(student.id)}
+                    <AlertDialogComponent
+                      onAccept={() => handleDeleteStudent(student.id)}
+                      title="Supprimer l'étudiant"
+                      description="Êtes-vous sûr de vouloir supprimer cette etudiant?"
+                      valueAccept="Supprimer"
                     >
                       <Trash2 className="h-4 w-4" />
-                    </Button>
+                    </AlertDialogComponent>
                   </div>
                 </CardFooter>
               </Card>
@@ -318,13 +319,14 @@ export default function StudentsManagement() {
                             />
                           </Dialog>
 
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleDeleteStudent(student.id)}
+                          <AlertDialogComponent
+                            onAccept={() => handleDeleteStudent(student.id)}
+                            title="Supprimer l'étudiant"
+                            description="Êtes-vous sûr de vouloir supprimer cette etudiant?"
+                            valueAccept="Supprimer"
                           >
                             <Trash2 className="h-4 w-4" />
-                          </Button>
+                          </AlertDialogComponent>
                         </div>
                       </div>
                     </div>

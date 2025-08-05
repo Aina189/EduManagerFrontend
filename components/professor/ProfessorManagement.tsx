@@ -35,6 +35,14 @@ import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { BACK_API, getAllProfessors, useDeletProfessorMutation } from "@/api";
 import ProfessorModale from "./professorModale";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogTrigger,
+} from "../ui/alert-dialog";
+import AlertDialogComponent from "../basic_components/alertDialog";
 
 export function TeacherManagement() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -55,7 +63,7 @@ export function TeacherManagement() {
   );
 
   function handleDelet(id: string) {
-    if(confirm("Êtes-vous sûr de vouloir supprimer ce professeur ?")) {
+    if (confirm("Êtes-vous sûr de vouloir supprimer ce professeur ?")) {
       deleteMutation.mutate(id);
     }
   }
@@ -80,7 +88,7 @@ export function TeacherManagement() {
                 Nouveau Professeur
               </Button>
             </DialogTrigger>
-            <ProfessorModale editingTeacher={editingTeacher}/>
+            <ProfessorModale editingTeacher={editingTeacher} />
           </Dialog>
         </div>
       </CardHeader>
@@ -134,9 +142,13 @@ export function TeacherManagement() {
                     <div className="flex justify-end gap-2">
                       <Dialog>
                         <DialogTrigger asChild>
-                          <Button variant="outline" size="sm" onClick={() => {
-                            setEditingTeacher(true);
-                          }}>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setEditingTeacher(true);
+                            }}
+                          >
                             <Edit className="h-4 w-4" />
                           </Button>
                         </DialogTrigger>
@@ -145,10 +157,14 @@ export function TeacherManagement() {
                           editingTeacher={editingTeacher}
                         />
                       </Dialog>
-
-                      <Button variant="outline" size="sm" onClick={() => handleDelet(teacher.id)}>
+                      <AlertDialogComponent
+                        onAccept={() => handleDelet(teacher.id)}
+                        title="Supprimer le professeur"
+                        description="Êtes-vous sûr de vouloir supprimer ce professeur ?"
+                        valueAccept="Supprimer"
+                      >
                         <Trash2 className="h-4 w-4" />
-                      </Button>
+                      </AlertDialogComponent>
                     </div>
                   </TableCell>
                 </TableRow>
