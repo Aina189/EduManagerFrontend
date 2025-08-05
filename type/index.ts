@@ -1,13 +1,4 @@
-export interface Teacher {
-    id: string;
-    firstName: string;
-    lastName: string;
-    email: string;
-    phone: string;
-    subject: string;
-    hireDate: string;
-  }
-  
+
   export interface Classroom {
     id: string;
     name: string;
@@ -18,9 +9,6 @@ export interface Teacher {
     description?: string;
   }
   
-  export interface ClassroomWithTeacher extends Classroom {
-    teacher?: Teacher;
-  }
 
   export interface StudentGet {
     id: string;
@@ -49,4 +37,14 @@ export interface Teacher {
     name:string;
     placeNumber:number;
     students:number
+  }
+
+  export interface Professor {
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    contact: string;
+    adress: string;
+    password: string;
   }

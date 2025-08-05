@@ -23,11 +23,38 @@ export async function getAllClassDegres(){
     }
 }
 
-const deleteClass = (id: string) => {
-    return axios.delete(`${BACK_API}/classdegre/${id}`);
+export async function getAllProfessors(){
+    try{
+        const respons = await axios.get(`${BACK_API}/professor`);
+        return respons.data;
+    }catch{
+        console.log('Erreur serveur');
+    }
+}
+
+
+export const useDeletProfessorMutation = () => {
+  const deleteProfessor = (id: string) => {
+    return axios.delete(`${BACK_API}/professor/${id}`);
   };
+  return useMutation({
+    mutationFn: deleteProfessor,
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["teachers"], // Recharger la liste après suppression
+      });
+      alert("Professeur supprimé avec succès !");
+    },
+    onError: () => {
+      alert("Erreur lors de la suppression !");
+    },
+  });
+}
   
 export const useDeleteClassMutation = () => {
+  const deleteClass = (id: string) => {
+    return axios.delete(`${BACK_API}/classdegre/${id}`);
+  };
     return useMutation({
       mutationFn: deleteClass,
       onSuccess: () => {
