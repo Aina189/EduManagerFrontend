@@ -5,6 +5,7 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -24,10 +25,10 @@ import {
   Edit,
   Trash2,
   PersonStanding,
-  Locate
+  Locate,
 } from "lucide-react";
-import { StudentGet } from "@/type";
-import { getAllStudents } from "@/api";
+import { StudentGet, StudentSet } from "@/type";
+import { getAllStudents, useDeleteStudentMutation } from "@/api";
 import { Dialog } from "../ui/dialog";
 import { DialogTrigger } from "@radix-ui/react-dialog";
 import AddStudentModale from "./addStudentsModal";
@@ -35,7 +36,7 @@ import { useQuery } from "@tanstack/react-query";
 
 export default function StudentsManagement() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [students, setStudents] = useState<StudentGet[]>();
+  const [isEditing, setIsEditing] = useState<boolean>(false);
 
   // const students = [
   //   { id: 1, firstName: 'Marie', lastName: 'Dubois', email: 'marie.dubois@email.fr', phone: '06 12 34 56 78', class: 'Terminale S', average: 16.2, status: 'active', address: 'Paris, France', birthDate: '2005-03-15' },
@@ -46,30 +47,37 @@ export default function StudentsManagement() {
 
   const { data } = useQuery({ queryKey: ["student"], queryFn: getAllStudents });
 
+  const deleteMutation = useDeleteStudentMutation();
+
   const filteredStudents = data?.filter((student: StudentGet) =>
     `${student.firstName} ${student.lastName}`
       .toLowerCase()
       .includes(searchTerm.toLowerCase())
   );
 
-  const getStatusBadge = (status: string) => {
-    return status === "active" ? (
-      <Badge className="bg-green-100 text-green-800">Actif</Badge>
-    ) : (
-      <Badge variant="secondary">Inactif</Badge>
-    );
-  };
+  // const getStatusBadge = (status: string) => {
+  //   return status === "active" ? (
+  //     <Badge className="bg-green-100 text-green-800">Actif</Badge>
+  //   ) : (
+  //     <Badge variant="secondary">Inactif</Badge>
+  //   );
+  // };
 
-  const getAverageColor = (average: number) => {
-    if (average >= 16) return "text-green-600";
-    if (average >= 12) return "text-blue-600";
-    if (average >= 10) return "text-orange-600";
-    return "text-red-600";
-  };
+  // const getAverageColor = (average: number) => {
+  //   if (average >= 16) return "text-green-600";
+  //   if (average >= 12) return "text-blue-600";
+  //   if (average >= 10) return "text-orange-600";
+  //   return "text-red-600";
+  // };
 
   const getInitials = (firstName: string, lastName: string) => {
     return `${firstName[0]}${lastName[0]}`;
   };
+
+  function handleDeleteStudent(id: string) {
+    if (confirm("Ete vous sur de vouloir suprimer l'etudiant(e)"))
+      deleteMutation.mutate(id);
+  }
 
   return (
     <div className="space-y-8">
@@ -84,12 +92,12 @@ export default function StudentsManagement() {
         </div>
         <Dialog>
           <DialogTrigger asChild>
-            <Button>
+            <Button onClick={() => setIsEditing(false)}>
               <Plus className="h-4 w-4 mr-2" />
               Nouvel Étudiant
             </Button>
           </DialogTrigger>
-          <AddStudentModale editingStudent={false} />
+          <AddStudentModale editingStudent={isEditing} />
         </Dialog>
       </div>
 
@@ -176,46 +184,74 @@ export default function StudentsManagement() {
             {filteredStudents?.map((student: StudentGet) => (
               <Card
                 key={student.id}
-                className="hover:shadow-lg transition-shadow h-60"
+                className="hover:shadow-xl transition-shadow h-fit rounded-2xl border border-gray-200"
               >
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-3">
+                    <div className="flex items-center space-x-4">
                       <Avatar>
                         <AvatarFallback className="bg-blue-600 text-white">
                           {getInitials(student.firstName, student.lastName)}
                         </AvatarFallback>
                       </Avatar>
                       <div>
-                        <h3 className="font-semibold text-gray-900">
+                        <h3 className="font-semibold text-gray-900 text-base">
                           {student.firstName} {student.lastName}
                         </h3>
-                        <p className="text-sm text-gray-600">
-                          {student.classDegre}
+                        <p className="text-sm text-muted-foreground">
+                          {student.classDegre || "Non assigné"}
                         </p>
                       </div>
                     </div>
-                    <Button variant="ghost" size="sm">
-                      <MoreHorizontal className="h-4 w-4" />
+                    <Button variant="ghost" size="icon">
+                      <MoreHorizontal className="h-5 w-5 text-gray-500" />
                     </Button>
                   </div>
                 </CardHeader>
-                {
-                  <CardContent className="font-medium text-gray-700">
-                    <div className="flex-row justify-between flex-1">
-                      <Phone />
-                      <p>{student.contact}</p>
-                    </div>
-                    <div className="flex-row justify-between flex-1">
-                      <Locate/>
-                      <p>{student.adress}</p>
-                    </div>
-                    <div className="flex-row justify-between flex-1">
-                      <PersonStanding />
-                      <p>{student.fatherName}</p>
-                    </div>
-                  </CardContent>
-                }
+
+                <CardContent className="text-sm text-gray-700 space-y-3 pt-2">
+                  <div className="flex items-center gap-3">
+                    <Phone className="w-4 h-4 text-blue-500" />
+                    <span>{student.contact}</span>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <Locate className="w-4 h-4 text-green-500" />
+                    <span>{student.adress}</span>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <PersonStanding className="w-4 h-4 text-orange-500" />
+                    <span>{student.fatherName}</span>
+                  </div>
+                </CardContent>
+                <CardFooter className="flex justify-end">
+                <div className="flex space-x-2">
+                          <Dialog>
+                            <DialogTrigger asChild>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setIsEditing(true)}
+                              >
+                                <Edit className="h-4 w-4" />
+                              </Button>
+                            </DialogTrigger>
+                            <AddStudentModale
+                              editingStudent={isEditing}
+                              student={student}
+                            />
+                          </Dialog>
+
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleDeleteStudent(student.id)}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                </CardFooter>
               </Card>
             ))}
           </div>
@@ -266,10 +302,27 @@ export default function StudentsManagement() {
                         </div>
                         {getStatusBadge(student.status)} */}
                         <div className="flex space-x-2">
-                          <Button variant="outline" size="sm">
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                          <Button variant="outline" size="sm">
+                          <Dialog>
+                            <DialogTrigger asChild>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setIsEditing(true)}
+                              >
+                                <Edit className="h-4 w-4" />
+                              </Button>
+                            </DialogTrigger>
+                            <AddStudentModale
+                              editingStudent={isEditing}
+                              student={student}
+                            />
+                          </Dialog>
+
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleDeleteStudent(student.id)}
+                          >
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>

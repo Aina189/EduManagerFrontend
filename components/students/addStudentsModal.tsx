@@ -36,6 +36,16 @@ import { ClassDegre } from "@/type";
 
 interface AddStudentsProps {
   editingStudent?: boolean;
+  student?:{
+    id:string;
+    firstName:string;
+    lastName:string;
+    adress:string;
+    fatherName:string;
+    motherName:string;
+    contact:string;
+    classDegre:string;
+  }
 }
 
 const formSchema = z.object({
@@ -48,24 +58,45 @@ const formSchema = z.object({
   classDegreId: z.string().min(1, { message: "required" }),
 });
 
-export default function AddStudentModale({ editingStudent }: AddStudentsProps) {
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      firstName: "",
-      lastName: "",
-      adress: "",
-      fatherName: "",
-      motherName: "",
-      contact: "",
-      classDegreId: "",
-    },
-  });
+
+export default function AddStudentModale({ editingStudent,student }: AddStudentsProps) {
 
   const { data } = useQuery({
     queryKey: ["classDegre"],
     queryFn: getAllClassDegres,
   });
+
+  const classDegreId = data?.find(
+    (item: ClassDegre) => item.name === student?.classDegre
+  )?.id;
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      firstName:student?.firstName ?? "",
+      lastName:student?.lastName ?? "",
+      adress: student?.adress ?? "",
+      fatherName: student?.fatherName ?? "",
+      motherName: student?.motherName ?? "",
+      contact: student?.contact ?? "",
+      classDegreId: classDegreId ?? "",
+    },
+  });
+
+
+
+  const mutationUpdate = useMutation({
+          mutationFn:(value: z.infer<typeof formSchema>) => axios.put(`${BACK_API}/student/${student?.id}`,value),
+          onSuccess:() => {
+              queryClient.invalidateQueries({
+                  queryKey:["student"]
+              })
+              alert("Mise à jours avec succee")
+          },
+          onError: () => {
+              alert("Erreur lors de la mise à jour !");
+            },
+      })
 
   const mutation = useMutation({
     mutationFn: (values: z.infer<typeof formSchema>) =>
@@ -82,7 +113,12 @@ export default function AddStudentModale({ editingStudent }: AddStudentsProps) {
   });
 
   function handleSubmit(values: z.infer<typeof formSchema>) {
-    mutation.mutate(values);
+    if(editingStudent){
+      mutationUpdate.mutate(values);
+    }else{
+      mutation.mutate(values);
+    }
+    
   }
 
   return (
@@ -184,7 +220,7 @@ export default function AddStudentModale({ editingStudent }: AddStudentsProps) {
             name="classDegreId"
             render={({ field }) => (
               <Select
-                value={data.id}
+                value={field.value}
                 onValueChange={(value) => field.onChange(value)}
               >
                 <SelectTrigger className="col-span-3">

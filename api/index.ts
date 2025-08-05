@@ -1,4 +1,5 @@
 import { queryClient } from "@/provider/queryProvider";
+import { StudentSet } from "@/type";
 import { useMutation } from "@tanstack/react-query";
 import axios from "axios";
 
@@ -40,3 +41,40 @@ export const useDeleteClassMutation = () => {
       },
     });
   };
+
+const deleteStudent = (id: string) => {
+    return axios.delete(`${BACK_API}/student/${id}`);
+  }
+export const useDeleteStudentMutation = () => {
+    return useMutation({
+        mutationFn: deleteStudent,
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ["student"]
+            })
+            alert("Suppression avec succès")
+        },
+        onError: () => {
+            alert("Erreur lors de la suppression !");
+          },
+    })
+  }
+
+const updateStudent = (id: string, student:StudentSet) => {
+    return axios.put(`${BACK_API}/student/${id}`,student)
+  }
+
+//   export const useUpdateStudentMutation = () => {
+//     return useMutation({
+//         mutationFn:(id:string,student:StudentSet) => updateStudent(id,student),
+//         onSuccess:() => {
+//             queryClient.invalidateQueries({
+//                 queryKey:["student"]
+//             })
+//             alert("Mise à jours avec succee")
+//         },
+//         onError: () => {
+//             alert("Erreur lors de la suppression !");
+//           },
+//     })
+//   }
